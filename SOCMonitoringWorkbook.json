@@ -1,0 +1,223 @@
+{
+  "version": "Notebook/1.0",
+  "items": [
+    {
+      "type": 1,
+      "content": {
+        "json": "#SOC Monitoring Dashboard – SSH Brute Force Detection\n\nThis dashboard monitors authentication activity on a Linux server onboarded to Azure using Azure Arc.  \nIt visualizes failed login attempts, attacker IPs, and authentication success rates."
+      },
+      "name": "text - 3"
+    },
+    {
+      "type": 9,
+      "content": {
+        "version": "KqlParameterItem/1.0",
+        "parameters": [
+          {
+            "id": "955f5feb-04c3-43a6-b2dc-d0eb47b23a67",
+            "version": "KqlParameterItem/1.0",
+            "name": "TimeRange",
+            "label": "Time",
+            "type": 4,
+            "isRequired": true,
+            "typeSettings": {
+              "selectableValues": [
+                {
+                  "durationMs": 300000
+                },
+                {
+                  "durationMs": 900000
+                },
+                {
+                  "durationMs": 1800000
+                },
+                {
+                  "durationMs": 3600000
+                },
+                {
+                  "durationMs": 14400000
+                },
+                {
+                  "durationMs": 43200000
+                },
+                {
+                  "durationMs": 86400000
+                },
+                {
+                  "durationMs": 172800000
+                },
+                {
+                  "durationMs": 259200000
+                },
+                {
+                  "durationMs": 604800000
+                },
+                {
+                  "durationMs": 1209600000
+                },
+                {
+                  "durationMs": 2419200000
+                },
+                {
+                  "durationMs": 2592000000
+                },
+                {
+                  "durationMs": 5184000000
+                },
+                {
+                  "durationMs": 7776000000
+                }
+              ],
+              "allowCustom": true
+            },
+            "timeContext": {
+              "durationMs": 86400000
+            },
+            "value": {
+              "durationMs": 86400000
+            }
+          }
+        ],
+        "style": "pills",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces"
+      },
+      "name": "Time Range"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "Syslog\n| where TimeGenerated > ago(24h)\n| where SyslogMessage contains \"password\"\n| extend Result = case(\n    SyslogMessage contains \"Failed\", \"Failed\",\n    SyslogMessage contains \"Accepted\", \"Success\",\n    \"Other\"\n)\n| summarize Count = count() by Result",
+        "size": 3,
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "/subscriptions/7bb4395f-7076-4bfc-981f-9b5ee3c52b6c/resourceGroups/SOC_Lab/providers/Microsoft.OperationalInsights/workspaces/Soc-Lab-workspace"
+        ],
+        "visualization": "piechart",
+        "tileSettings": {
+          "showBorder": false
+        }
+      },
+      "customWidth": "50",
+      "name": "query - 5",
+      "styleSettings": {
+        "maxWidth": "50"
+      }
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "Syslog\n| where TimeGenerated {TimeRange}\n| where SyslogMessage contains \"Failed password\"\n| summarize Attempts = count() by bin(TimeGenerated, 15m)\n| sort by TimeGenerated asc",
+        "size": 0,
+        "title": "Failed SSH Attempts Over Time",
+        "color": "orangeDark",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "/subscriptions/7bb4395f-7076-4bfc-981f-9b5ee3c52b6c/resourceGroups/SOC_Lab/providers/Microsoft.OperationalInsights/workspaces/Soc-Lab-workspace"
+        ],
+        "visualization": "timechart"
+      },
+      "name": "Failed SSH Attempts Over Time"
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "Syslog\n| where TimeGenerated {TimeRange}\n| where SyslogMessage contains \"Failed password\"\n| extend SrcIP = extract(@\"from ([0-9\\.]+)\", 1, SyslogMessage)\n| summarize Attempts = count() by SrcIP\n| top 10 by Attempts desc",
+              "size": 0,
+              "title": "Top Sorce Ips",
+              "timeContext": {
+                "durationMs": 86400000
+              },
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "crossComponentResources": [
+                "/subscriptions/7bb4395f-7076-4bfc-981f-9b5ee3c52b6c/resourceGroups/SOC_Lab/providers/Microsoft.OperationalInsights/workspaces/Soc-Lab-workspace"
+              ],
+              "visualization": "categoricalbar"
+            },
+            "customWidth": "50",
+            "name": "Top Sorce Ips",
+            "styleSettings": {
+              "maxWidth": "50"
+            }
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "Syslog\n| where TimeGenerated {TimeRange}\n| where SyslogMessage contains \"password\"\n| extend Result = case(\n    SyslogMessage contains \"Failed\", \"Failed\",\n    SyslogMessage contains \"Accepted\", \"Success\",\n    \"Other\"\n)\n| summarize Count = count() by Result",
+              "size": 2,
+              "title": "Authentication Outcome Distribution",
+              "timeContext": {
+                "durationMs": 86400000
+              },
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "crossComponentResources": [
+                "/subscriptions/7bb4395f-7076-4bfc-981f-9b5ee3c52b6c/resourceGroups/SOC_Lab/providers/Microsoft.OperationalInsights/workspaces/Soc-Lab-workspace"
+              ],
+              "visualization": "piechart",
+              "chartSettings": {
+                "seriesLabelSettings": [
+                  {
+                    "seriesName": "Failed",
+                    "color": "redBright"
+                  },
+                  {
+                    "seriesName": "Success",
+                    "color": "green"
+                  }
+                ]
+              }
+            },
+            "customWidth": "50",
+            "name": "Authentication Outcome Distribution",
+            "styleSettings": {
+              "maxWidth": "50"
+            }
+          }
+        ]
+      },
+      "name": "group - 4"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "Syslog\n| where TimeGenerated {TimeRange}\n| where SyslogMessage contains \"password\"\n| project TimeGenerated, Computer, SyslogMessage\n| sort by TimeGenerated desc",
+        "size": 0,
+        "title": "Recent Authentication Logs",
+        "timeContext": {
+          "durationMs": 86400000
+        },
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "/subscriptions/7bb4395f-7076-4bfc-981f-9b5ee3c52b6c/resourceGroups/SOC_Lab/providers/Microsoft.OperationalInsights/workspaces/Soc-Lab-workspace"
+        ],
+        "tileSettings": {
+          "showBorder": false
+        },
+        "mapSettings": {
+          "locInfo": "LatLong"
+        }
+      },
+      "name": "Recent Authentication Logs"
+    }
+  ],
+  "fallbackResourceIds": [
+    "azure monitor"
+  ],
+  "$schema": "https://github.com/Microsoft/Application-Insights-Workbooks/blob/master/schema/workbook.json"
+}
