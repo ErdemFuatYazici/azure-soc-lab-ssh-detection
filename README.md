@@ -26,3 +26,14 @@ Syslog
 | extend SrcIP = extract(@"from ([0-9\.]+)", 1, SyslogMessage)
 | summarize Attempts = count() by SrcIP, bin(TimeGenerated, 5m)
 | where Attempts > 5
+
+## Screenshots
+
+### Alert Triggered
+![Alert](./screenshots/alert.png)
+
+### SOC Dashboard
+![Dashboard](./screenshots/dashboard.png)
+
+### Log Analysis (KQL)
+![Logs](./screenshots/logs.png)
