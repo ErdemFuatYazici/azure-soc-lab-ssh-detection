@@ -1,5 +1,16 @@
 # Azure SOC Lab – SSH Brute Force Detection
 
+## Screenshots
+
+### Alert Triggered
+![Alert](./screenshots/alert.png)
+
+### SOC Dashboard
+![Dashboard](./screenshots/dashboard.png)
+
+### Log Analysis (KQL)
+![Logs](./screenshots/logs.png)
+
 ## Overview
 Built an end-to-end SOC monitoring lab in Azure to detect SSH brute-force attacks on a Linux server.
 
@@ -26,14 +37,3 @@ Syslog
 | extend SrcIP = extract(@"from ([0-9\.]+)", 1, SyslogMessage)
 | summarize Attempts = count() by SrcIP, bin(TimeGenerated, 5m)
 | where Attempts > 5
-
-## Screenshots
-
-### Alert Triggered
-![Alert](./screenshots/alert.png)
-
-### SOC Dashboard
-![Dashboard](./screenshots/dashboard.png)
-
-### Log Analysis (KQL)
-![Logs](./screenshots/logs.png)
